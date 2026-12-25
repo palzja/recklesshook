@@ -68,4 +68,31 @@
     <string name="sync_unavailable">Saved on device only; framework service unavailable. Will sync when connected.</string>
     <string name="sync_failed">Saved on device, but pushing to hooked apps failed.</string>
     <string name="note">Configuration is shared with the hook process through YukiHook remote preferences. After installing or changing scope, force-stop the target app and reopen it. Toggle the module and select its scope in the Vector manager (com.chess and com.splendapps.checkmate).</string>
+    <string name="section_preset">Preset</string>
+    <string name="preset_fast">Cepat</string>
+    <string name="preset_balanced">Seimbang</string>
+    <string name="preset_strong">Kuat</string>
+    <string name="preset_natural">Halus</string>
+
+    <string name="humanize">Humanize suggestion</string>
+    <string name="max_loss">Max loss</string>
+    <string name="max_loss_value">%1$d cp</string>
+    <string name="max_loss_hint">0&#8211;200 cp. 100 cp is one pawn of evaluation; the suggestion may be that much worse than the best move.</string>
+
+    <string name="badge_corner">Eval badge position</string>
+    <string name="corner_tl">Kiri atas</string>
+    <string name="corner_tr">Kanan atas</string>
+    <string name="corner_bl">Kiri bawah</string>
+    <string name="corner_br">Kanan bawah</string>
+    <string name="text_size">Eval text size</string>
+    <string name="size_small">Kecil</string>
+    <string name="size_medium">Sedang</string>
+    <string name="size_large">Besar</string>
+    <string name="arrow_opacity">Arrow opacity</string>
+    <string name="arrow_opacity_value">%1$d%%</string>
+
+    <string name="test_humanize_button">Run humanize test</string>
+    <string name="test_humanize_picked">Picked %1$s  &#183;  loss %2$d cp</string>
+    <string name="test_humanize_line">%1$d. %2$s  %3$s  loss %4$d cp</string>
+    <string name="test_humanize_none">Engine returned no usable line.</string>
 </resources>
