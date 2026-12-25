@@ -317,7 +317,9 @@ class EngineCoordinator(
             eng.setPosition(fen)
             if (searchGeneration.get() != generation || shutdown || workEpoch.get() != epoch) return
 
-            val multiPv = settings.multiPv.coerceIn(Config.MIN_MULTI_PV, Config.MAX_MULTI_PV)
+            val multiPv = searchMultiPv(settings)
+            // Humanize can be toggled while the engine process stays alive; keep MultiPV in sync.
+            runCatching { eng.setOption("MultiPV", multiPv.toString()) }
             val request = AnalysisRequest(
                 movetimeMs = settings.moveTimeMs
                     .coerceIn(Config.MIN_MOVE_TIME_MS, Config.MAX_MOVE_TIME_MS)
@@ -420,7 +422,7 @@ class EngineCoordinator(
      * 1..2 (Reckless supports SMP threads).
      */
     private fun applyStartOptions(eng: UciEngine, settings: Config.Settings) {
-        val multiPv = settings.multiPv.coerceIn(Config.MIN_MULTI_PV, Config.MAX_MULTI_PV)
+        val multiPv = searchMultiPv(settings)
         val threads = settings.threads.coerceIn(Config.MIN_THREADS, Config.MAX_THREADS)
         val options = listOf(
             "Hash" to "16",
@@ -432,6 +434,12 @@ class EngineCoordinator(
             runCatching { eng.setOption(name, value) }
                 .onFailure { YLog.warn("EngineCoordinator: setOption $name=$value failed: ${it.message}") }
         }
+    }
+
+    /** Humanize needs at least two lines to pick from, so it forces MultiPV >= 2. */
+    private fun searchMultiPv(settings: Config.Settings): Int {
+        val requested = settings.multiPv.coerceIn(Config.MIN_MULTI_PV, Config.MAX_MULTI_PV)
+        return if (settings.humanize) requested.coerceAtLeast(2) else requested
     }
 
     private fun stopEngineIfSearching() {
@@ -475,8 +483,25 @@ class EngineCoordinator(
     private fun mapAnalysis(fen: String, lines: List<PvLine>, thinking: Boolean): OverlayAnalysis? {
         if (lines.isEmpty()) return null
         val ordered = lines.sortedBy { it.multipv }
-        val primary = ordered.firstOrNull { it.multipv == 1 } ?: ordered.first()
-        val arrows = ordered.asSequence().mapNotNull { it.firstMove }.take(3).toList()
+        val settings = readSettings()
+        val picked = if (settings.humanize) {
+            HumanizeSelector.pick(
+                ordered.map {
+                    HumanizeLine(it.firstMove.orEmpty(), it.multipv, it.scoreCp, it.mateIn)
+                },
+                settings.maxLossCp,
+                fen.hashCode()
+            )
+        } else {
+            null
+        }
+        val primary = picked?.let { pick -> ordered.firstOrNull { it.firstMove == pick.uci } }
+            ?: ordered.firstOrNull { it.multipv == 1 }
+            ?: ordered.first()
+        // Humanize: the suggested move leads, the engine's own order follows behind it.
+        val arrows = (listOfNotNull(primary.firstMove) + ordered.mapNotNull { it.firstMove })
+            .distinct()
+            .take(3)
         val score: EngineScore? = when {
             primary.scoreCp != null -> EngineScore.Centipawns(primary.scoreCp)
             primary.mateIn != null -> EngineScore.Mate(primary.mateIn)
