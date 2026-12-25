@@ -13,6 +13,7 @@ import com.reckless.chessmodule.engine.EngineCoordinator
 import com.reckless.chessmodule.engine.EngineUpdate
 import com.reckless.chessmodule.engine.fenSideToMove
 import com.reckless.chessmodule.overlay.BoardOverlayView
+import com.reckless.chessmodule.overlay.applyDisplaySettings
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.util.WeakHashMap
@@ -387,11 +388,7 @@ object ChessHook : YukiBaseHooker() {
     }
 
     private fun applyOverlaySettings(overlay: BoardOverlayView, settings: Config.Settings) {
-        overlay.setShowArrow(settings.showArrow)
-        overlay.setShowEval(settings.showEval)
-        overlay.setSecondaryArrows(settings.multiPv > 1)
-        overlay.setShowBadgeDetail(settings.showDetail)
-        overlay.setShowEvalBar(settings.showEvalBar)
+        overlay.applyDisplaySettings(settings)
         overlay.setShowStatus(true)
     }
 
