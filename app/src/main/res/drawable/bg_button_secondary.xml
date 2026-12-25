@@ -2,7 +2,7 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false">
         <shape android:shape="rectangle">
-            <solid android:color="#33141a21" />
+            <solid android:color="#80f2efe7" />
             <corners android:radius="12.0dip" />
             <stroke android:width="1.0dip" android:color="@color/card_stroke" />
         </shape>
@@ -11,7 +11,7 @@
         <shape android:shape="rectangle">
             <solid android:color="@color/control_pressed" />
             <corners android:radius="12.0dip" />
-            <stroke android:width="1.0dip" android:color="@color/control_pressed" />
+            <stroke android:width="1.0dip" android:color="@color/card_stroke" />
         </shape>
     </item>
     <item>
