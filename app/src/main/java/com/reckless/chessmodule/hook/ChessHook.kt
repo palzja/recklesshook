@@ -13,7 +13,6 @@ import com.reckless.chessmodule.engine.EngineCoordinator
 import com.reckless.chessmodule.engine.EngineUpdate
 import com.reckless.chessmodule.engine.fenSideToMove
 import com.reckless.chessmodule.overlay.BoardOverlayView
-import com.reckless.chessmodule.overlay.OverlayAnalysis
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.util.WeakHashMap
@@ -254,14 +253,6 @@ object ChessHook : YukiBaseHooker() {
         } else {
             state.lastSubmitKey = null
             overlay.clear()
-        }
-
-        val dbgStm = if (fen != null) fenSideToMove(fen) else '?'
-        val dbgMy = if (fen != null && isMyTurn(fen, flipped)) 1 else 0
-        val dbg = "v102 stm=$dbgStm flip=${if (flipped) 1 else 0} my=$dbgMy only=${if (settings.onlyMyTurn) 1 else 0}"
-        YLog.info("ChessHook: gate $dbg")
-        if (settings.onlyMyTurn && dbgMy == 0) {
-            overlay.setAnalysis(OverlayAnalysis(statusText = dbg))
         }
 
         layoutOverlay(board, kind)
