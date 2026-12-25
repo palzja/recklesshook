@@ -14,6 +14,8 @@ import com.highcapable.yukihookapi.YukiHook
 import com.highcapable.yukihookapi.hook.log.YLog
 import com.highcapable.yukihookapi.runtime.bridge.FrameworkServiceBridge
 import com.reckless.chessmodule.engine.AnalysisListener
+import com.reckless.chessmodule.engine.HumanizeLine
+import com.reckless.chessmodule.engine.HumanizeSelector
 import com.reckless.chessmodule.engine.AnalysisRequest
 import com.reckless.chessmodule.engine.AnalysisUpdate
 import com.reckless.chessmodule.engine.PvLine
@@ -50,6 +52,23 @@ class MainActivity : Activity() {
     private lateinit var showEval: Switch
     private lateinit var showEvalBar: Switch
     private lateinit var showDetail: Switch
+    private lateinit var humanize: Switch
+    private lateinit var maxLossSeek: SeekBar
+    private lateinit var maxLossValue: TextView
+    private lateinit var arrowOpacitySeek: SeekBar
+    private lateinit var arrowOpacityValue: TextView
+    private lateinit var presetFast: Button
+    private lateinit var presetBalanced: Button
+    private lateinit var presetStrong: Button
+    private lateinit var presetNatural: Button
+    private lateinit var cornerTL: Button
+    private lateinit var cornerTR: Button
+    private lateinit var cornerBL: Button
+    private lateinit var cornerBR: Button
+    private lateinit var sizeSmall: Button
+    private lateinit var sizeMedium: Button
+    private lateinit var sizeLarge: Button
+    private lateinit var testHumanizeButton: Button
     private lateinit var testButton: Button
     private lateinit var testProgress: ProgressBar
     private lateinit var testStatus: TextView
@@ -59,6 +78,8 @@ class MainActivity : Activity() {
     private var summaryText: String? = null
     private var selectedMultiPv: Int = Config.DEFAULT_MULTI_PV
     private var selectedThreads: Int = Config.DEFAULT_THREADS
+    private var selectedBadgeCorner: Int = Config.DEFAULT_BADGE_CORNER
+    private var selectedTextSize: Int = Config.DEFAULT_TEXT_SIZE
 
     private var testRunning = false
     private var testGeneration = 0L
@@ -89,6 +110,23 @@ class MainActivity : Activity() {
         showEval = findViewById(R.id.showEval)
         showEvalBar = findViewById(R.id.showEvalBar)
         showDetail = findViewById(R.id.showDetail)
+        humanize = findViewById(R.id.humanize)
+        maxLossSeek = findViewById(R.id.maxLossSeek)
+        maxLossValue = findViewById(R.id.maxLossValue)
+        arrowOpacitySeek = findViewById(R.id.arrowOpacitySeek)
+        arrowOpacityValue = findViewById(R.id.arrowOpacityValue)
+        presetFast = findViewById(R.id.presetFast)
+        presetBalanced = findViewById(R.id.presetBalanced)
+        presetStrong = findViewById(R.id.presetStrong)
+        presetNatural = findViewById(R.id.presetNatural)
+        cornerTL = findViewById(R.id.cornerTL)
+        cornerTR = findViewById(R.id.cornerTR)
+        cornerBL = findViewById(R.id.cornerBL)
+        cornerBR = findViewById(R.id.cornerBR)
+        sizeSmall = findViewById(R.id.sizeSmall)
+        sizeMedium = findViewById(R.id.sizeMedium)
+        sizeLarge = findViewById(R.id.sizeLarge)
+        testHumanizeButton = findViewById(R.id.testHumanizeButton)
         testButton = findViewById(R.id.testButton)
         testProgress = findViewById(R.id.testProgress)
         testStatus = findViewById(R.id.testStatus)
@@ -139,6 +177,7 @@ class MainActivity : Activity() {
         moveTimeSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 updateMoveTimeLabel()
+                updatePresetSelection()
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -147,6 +186,7 @@ class MainActivity : Activity() {
         depthSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 updateDepthLabel()
+                updatePresetSelection()
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -158,6 +198,96 @@ class MainActivity : Activity() {
         threads1.setOnClickListener { selectThreads(1) }
         threads2.setOnClickListener { selectThreads(2) }
         testButton.setOnClickListener { runEngineTest() }
+        testHumanizeButton.setOnClickListener { runEngineTest(humanizeTest = true) }
+
+        presetFast.setOnClickListener { applyPreset(Preset.FAST) }
+        presetBalanced.setOnClickListener { applyPreset(Preset.BALANCED) }
+        presetStrong.setOnClickListener { applyPreset(Preset.STRONG) }
+        presetNatural.setOnClickListener { applyPreset(Preset.NATURAL) }
+
+        cornerTL.setOnClickListener { selectBadgeCorner(0) }
+        cornerTR.setOnClickListener { selectBadgeCorner(1) }
+        cornerBL.setOnClickListener { selectBadgeCorner(2) }
+        cornerBR.setOnClickListener { selectBadgeCorner(3) }
+        sizeSmall.setOnClickListener { selectTextSize(0) }
+        sizeMedium.setOnClickListener { selectTextSize(1) }
+        sizeLarge.setOnClickListener { selectTextSize(2) }
+
+        maxLossSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                updateMaxLossLabel()
+                updatePresetSelection()
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+        })
+        arrowOpacitySeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                updateArrowOpacityLabel()
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+            override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+        })
+        humanize.setOnCheckedChangeListener { _, _ -> updatePresetSelection() }
+        engineEnabled.setOnCheckedChangeListener { _, _ -> updatePresetSelection() }
+    }
+
+    private fun applyPreset(preset: Preset) {
+        val tuning = preset.tuning
+        moveTimeSeek.progress =
+            ((tuning.moveTimeMs - Config.MIN_MOVE_TIME_MS) / MOVE_TIME_STEP_MS.toFloat())
+                .roundToInt()
+                .coerceIn(0, MOVE_TIME_MAX_PROGRESS)
+        depthSeek.progress = tuning.depth.coerceIn(0, UI_MAX_DEPTH)
+        selectedMultiPv = tuning.multiPv.coerceIn(Config.MIN_MULTI_PV, Config.MAX_MULTI_PV)
+        selectedThreads = tuning.threads.coerceIn(Config.MIN_THREADS, Config.MAX_THREADS)
+        humanize.isChecked = tuning.humanize
+        maxLossSeek.progress = tuning.maxLossCp.coerceIn(0, Config.MAX_MAX_LOSS_CP)
+        updateMoveTimeLabel()
+        updateDepthLabel()
+        updateMaxLossLabel()
+        updateSegmentedSelection()
+    }
+
+    private fun currentTuning(): EngineTuning = EngineTuning(
+        moveTimeMs = moveTimeFromSeek(),
+        depth = depthSeek.progress,
+        multiPv = selectedMultiPv,
+        threads = selectedThreads,
+        humanize = humanize.isChecked,
+        maxLossCp = maxLossSeek.progress
+    )
+
+    /** Highlights the preset whose tuning matches the controls; none when edited by hand. */
+    private fun updatePresetSelection() {
+        val match = Preset.matching(currentTuning())
+        presetFast.isSelected = match == Preset.FAST
+        presetBalanced.isSelected = match == Preset.BALANCED
+        presetStrong.isSelected = match == Preset.STRONG
+        presetNatural.isSelected = match == Preset.NATURAL
+    }
+
+    private fun selectBadgeCorner(index: Int) {
+        selectedBadgeCorner = index.coerceIn(0, Config.MAX_BADGE_CORNER)
+        updateSegmentedSelection()
+    }
+
+    private fun selectTextSize(index: Int) {
+        selectedTextSize = index.coerceIn(0, Config.MAX_TEXT_SIZE)
+        updateSegmentedSelection()
+    }
+
+    private fun arrowOpacity(): Int =
+        Config.MIN_ARROW_OPACITY + arrowOpacitySeek.progress
+
+    private fun updateMaxLossLabel() {
+        maxLossValue.text = getString(R.string.max_loss_value, maxLossSeek.progress)
+    }
+
+    private fun updateArrowOpacityLabel() {
+        arrowOpacityValue.text = getString(R.string.arrow_opacity_value, arrowOpacity())
     }
 
     private fun selectMultiPv(value: Int) {
@@ -176,6 +306,14 @@ class MainActivity : Activity() {
         multiPv3.isSelected = selectedMultiPv == 3
         threads1.isSelected = selectedThreads == 1
         threads2.isSelected = selectedThreads == 2
+        cornerTL.isSelected = selectedBadgeCorner == 0
+        cornerTR.isSelected = selectedBadgeCorner == 1
+        cornerBL.isSelected = selectedBadgeCorner == 2
+        cornerBR.isSelected = selectedBadgeCorner == 3
+        sizeSmall.isSelected = selectedTextSize == 0
+        sizeMedium.isSelected = selectedTextSize == 1
+        sizeLarge.isSelected = selectedTextSize == 2
+        updatePresetSelection()
     }
 
     private fun moveTimeFromSeek(): Int =
@@ -219,7 +357,12 @@ class MainActivity : Activity() {
             showEval = showEval.isChecked,
             threads = selectedThreads,
             showDetail = showDetail.isChecked,
-            showEvalBar = showEvalBar.isChecked
+            showEvalBar = showEvalBar.isChecked,
+            humanize = humanize.isChecked,
+            maxLossCp = maxLossSeek.progress,
+            badgeCorner = selectedBadgeCorner,
+            textSize = selectedTextSize,
+            arrowOpacity = arrowOpacity()
         )
         val normalized = Config.sanitize(requested)
         val adjusted = normalized != requested
@@ -259,8 +402,16 @@ class MainActivity : Activity() {
         showEval.isChecked = settings.showEval
         showEvalBar.isChecked = settings.showEvalBar
         showDetail.isChecked = settings.showDetail
+        humanize.isChecked = settings.humanize
+        maxLossSeek.progress = settings.maxLossCp.coerceIn(0, Config.MAX_MAX_LOSS_CP)
+        selectedBadgeCorner = settings.badgeCorner.coerceIn(0, Config.MAX_BADGE_CORNER)
+        selectedTextSize = settings.textSize.coerceIn(0, Config.MAX_TEXT_SIZE)
+        arrowOpacitySeek.progress = settings.arrowOpacity
+            .coerceIn(Config.MIN_ARROW_OPACITY, Config.MAX_ARROW_OPACITY) - Config.MIN_ARROW_OPACITY
         updateMoveTimeLabel()
         updateDepthLabel()
+        updateMaxLossLabel()
+        updateArrowOpacityLabel()
         updateSegmentedSelection()
     }
 
@@ -294,7 +445,7 @@ class MainActivity : Activity() {
     // In-app engine test bench
     // ---------------------------------------------------------------------------------------------
 
-    private fun runEngineTest() {
+    private fun runEngineTest(humanizeTest: Boolean = false) {
         if (testRunning) return
         val binary = resolveEngineBinary()
         if (binary == null) {
@@ -305,6 +456,7 @@ class MainActivity : Activity() {
         testRunning = true
         val generation = ++testGeneration
         testButton.isEnabled = false
+        testHumanizeButton.isEnabled = false
         testProgress.visibility = View.VISIBLE
         testStatus.setTextColor(getColor(R.color.text_secondary))
         testStatus.setText(R.string.test_engine_thinking)
@@ -348,7 +500,10 @@ class MainActivity : Activity() {
                     }
                 }
                 val started = engine.analyze(
-                    AnalysisRequest(movetimeMs = TEST_MOVETIME_MS, multiPV = 1),
+                    AnalysisRequest(
+                        movetimeMs = TEST_MOVETIME_MS,
+                        multiPV = if (humanizeTest) Config.MAX_MULTI_PV else 1
+                    ),
                     listener
                 )
                 if (!started) throw UciEngineException(getString(R.string.test_analyze_failed))
@@ -373,7 +528,11 @@ class MainActivity : Activity() {
             postToUi(generation) {
                 finishTestUi()
                 if (result != null) {
-                    showTestResult(result, name ?: "Reckless")
+                    if (humanizeTest) {
+                        showHumanizeResult(result)
+                    } else {
+                        showTestResult(result, name ?: "Reckless")
+                    }
                 } else {
                     showTestError(error ?: getString(R.string.test_unknown_error))
                 }
@@ -384,6 +543,7 @@ class MainActivity : Activity() {
     private fun finishTestUi() {
         testRunning = false
         testButton.isEnabled = true
+        testHumanizeButton.isEnabled = true
         testProgress.visibility = View.GONE
     }
 
@@ -410,11 +570,53 @@ class MainActivity : Activity() {
     private fun showTestError(message: String) {
         testRunning = false
         testButton.isEnabled = true
+        testHumanizeButton.isEnabled = true
         testProgress.visibility = View.GONE
         testStatus.setTextColor(getColor(R.color.error))
         testStatus.setText(R.string.test_engine_failed)
         testOutput.setTextColor(getColor(R.color.error))
         testOutput.text = getString(R.string.test_error_prefix, message)
+        testOutput.visibility = View.VISIBLE
+    }
+
+    /**
+     * Runs the same picker the overlay uses and prints every candidate with its loss, so the
+     * feature can be checked on the device without watching the board.
+     */
+    private fun showHumanizeResult(result: SearchResult) {
+        val lines = result.lines.sortedBy { it.multipv }
+            .map { HumanizeLine(it.firstMove.orEmpty(), it.multipv, it.scoreCp, it.mateIn) }
+            .filter { it.uci.isNotBlank() }
+        val maxLoss = maxLossSeek.progress
+        val pick = HumanizeSelector.pick(lines, maxLoss, result.fen.hashCode())
+        val output = if (pick == null) {
+            getString(R.string.test_humanize_none)
+        } else {
+            val best = lines.firstOrNull()?.let { HumanizeSelector.scoreOf(it) }
+            buildString {
+                for (line in lines) {
+                    val value = HumanizeSelector.scoreOf(line) ?: continue
+                    val loss = if (best == null) 0 else (best - value).coerceAtLeast(0)
+                    append(
+                        getString(
+                            R.string.test_humanize_line,
+                            line.multipv,
+                            line.uci,
+                            formatTestScore(
+                                PvLine(multipv = line.multipv, scoreCp = line.cp, mateIn = line.mateIn),
+                                result.fen
+                            ),
+                            loss
+                        )
+                    ).append('\n')
+                }
+                append(getString(R.string.test_humanize_picked, pick.uci, pick.lossCp))
+            }
+        }
+        testStatus.setTextColor(getColor(R.color.accent))
+        testStatus.setText(R.string.test_engine_done)
+        testOutput.setTextColor(getColor(R.color.text_primary))
+        testOutput.text = output
         testOutput.visibility = View.VISIBLE
     }
 
