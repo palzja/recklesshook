@@ -7,10 +7,11 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Corner of the board where the evaluation badge is drawn. */
-enum class BadgeCorner { TOP_LEFT, TOP_RIGHT }
+enum class BadgeCorner { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT }
 
 /**
  * Immutable snapshot of what the overlay should show.
@@ -176,6 +177,7 @@ class BoardCanvasRenderer(
     private var badgeCorner = BadgeCorner.TOP_RIGHT
     private var engineName = "Reckless"
     private var evalTextSizeSp = DEFAULT_TEXT_SIZE_SP
+    private var arrowOpacity = 1f
 
     private val arrowValid = BooleanArray(MAX_ARROWS)
     private val arrowColors = IntArray(MAX_ARROWS)
@@ -275,6 +277,16 @@ class BoardCanvasRenderer(
         }
     }
 
+    /** Sets arrow opacity, clamped to `0.15f..1f`. */
+    fun setArrowOpacity(opacity: Float) {
+        require(opacity.isFinite()) { "opacity must be finite" }
+        val clamped = opacity.coerceIn(0.15f, 1f)
+        if (arrowOpacity != clamped) {
+            arrowOpacity = clamped
+            dirty = true
+        }
+    }
+
     /** Prefix for the default thinking status, for example `"Reckless d14 · 1.2 Mn/s"`. */
     fun setEngineName(name: String?) {
         val normalized = name?.trim().orEmpty()
@@ -354,7 +366,11 @@ class BoardCanvasRenderer(
             val color = arrowColors[index]
             val shaftWidth = arrowShaftWidths[index]
             val outlineWidth = arrowOutlineWidths[index]
-            val outlineColor = if (index == 0) OUTLINE_PRIMARY_COLOR else OUTLINE_SECONDARY_COLOR
+            val outlineColor = if (index == 0) {
+                OUTLINE_PRIMARY_COLOR
+            } else {
+                scaleAlpha(OUTLINE_SECONDARY_COLOR, arrowOpacity)
+            }
 
             arrowOutlinePaint.color = outlineColor
             arrowOutlinePaint.strokeWidth = shaftWidth + outlineWidth * 2f
@@ -507,7 +523,7 @@ class BoardCanvasRenderer(
             head.lineTo(baseX - px * headHalfWidth, baseY - py * headHalfWidth)
             head.close()
 
-            arrowColors[index] = ARROW_COLORS[index]
+            arrowColors[index] = scaleAlpha(ARROW_COLORS[index], arrowOpacity)
             arrowShaftWidths[index] = shaftWidth
             arrowOutlineWidths[index] = outlineWidth
             arrowValid[index] = true
@@ -579,12 +595,18 @@ class BoardCanvasRenderer(
         }
         val height = firstLineHeight + secondLineHeight + badgePadV * 2f
 
-        val left = if (badgeCorner == BadgeCorner.TOP_LEFT) {
+        val onLeft = badgeCorner == BadgeCorner.TOP_LEFT || badgeCorner == BadgeCorner.BOTTOM_LEFT
+        val onBottom = badgeCorner == BadgeCorner.BOTTOM_LEFT || badgeCorner == BadgeCorner.BOTTOM_RIGHT
+        val left = if (onLeft) {
             board.left + leftContentOffset()
         } else {
             board.right - badgeMargin - width
         }
-        val top = board.top + badgeMargin
+        val top = if (onBottom) {
+            board.bottom - badgeMargin - height
+        } else {
+            board.top + badgeMargin
+        }
         badgeRect.set(left, top, left + width, top + height)
 
         evalTextX = left + (width - evalWidth) / 2f
@@ -602,6 +624,7 @@ class BoardCanvasRenderer(
 
         val width = statusTextPaint.measureText(text) + statusPadH * 2f
         val height = statusFontMetrics.descent - statusFontMetrics.ascent + statusPadV * 2f
+        // Only a badge at the top-left can overlap the status pill; bottom corners leave the top-left free.
         val badgeOnLeft = !badgeRect.isEmpty && badgeCorner == BadgeCorner.TOP_LEFT
         val left = if (badgeOnLeft) {
             board.right - badgeMargin - width
@@ -626,6 +649,11 @@ class BoardCanvasRenderer(
         evalFontMetrics = evalTextPaint.fontMetrics
         detailFontMetrics = detailTextPaint.fontMetrics
         statusFontMetrics = statusTextPaint.fontMetrics
+    }
+
+    private fun scaleAlpha(color: Int, factor: Float): Int {
+        val alpha = (Color.alpha(color) * factor).roundToInt().coerceIn(0, 255)
+        return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
     }
 
     private fun dp(value: Float): Float = value * density
