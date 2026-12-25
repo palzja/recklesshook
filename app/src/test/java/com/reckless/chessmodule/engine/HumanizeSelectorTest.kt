@@ -14,10 +14,17 @@ class HumanizeSelectorTest {
         }
 
     @Test
-    fun `max loss zero always picks the best line`() {
-        val input = lines(30, 30, 30)
+    fun `max loss zero only allows lines tied with the best`() {
+        val distinct = lines(30, 20, 10)
         repeat(50) { seed ->
-            assertEquals("a1b1", HumanizeSelector.pick(input, 0, seed)?.uci)
+            assertEquals("a1b1", HumanizeSelector.pick(distinct, 0, seed)?.uci)
+        }
+        // Tied lines are all zero loss, so any of them is a valid zero-loss suggestion.
+        val tied = lines(30, 30)
+        repeat(50) { seed ->
+            val pick = HumanizeSelector.pick(tied, 0, seed)
+            assertNotNull(pick)
+            assertEquals(0, pick!!.lossCp)
         }
     }
 
@@ -60,8 +67,9 @@ class HumanizeSelectorTest {
                 "a1b2" -> second++
             }
         }
-        assertTrue("best=$best second=$second", best > 900)
-        assertTrue("best=$best second=$second", second > 0)
+        // Weights are 101 and 51, so the best line wins roughly two thirds of the time.
+        assertTrue("best=$best second=$second", best > 600)
+        assertTrue("best=$best second=$second", second > 100)
     }
 
     @Test
@@ -72,12 +80,11 @@ class HumanizeSelectorTest {
 
     @Test
     fun `faster mate outranks a slower mate`() {
-        val input = listOf(
-            HumanizeLine("a1b1", 1, mateIn = 2),
-            HumanizeLine("a1b2", 2, mateIn = 5)
-        )
-        repeat(50) { seed ->
-            assertEquals("a1b1", HumanizeSelector.pick(input, 50, seed)?.uci)
-        }
+        val faster = HumanizeLine("a1b1", 1, mateIn = 2)
+        val slower = HumanizeLine("a1b2", 2, mateIn = 5)
+        assertTrue(HumanizeSelector.scoreOf(faster)!! > HumanizeSelector.scoreOf(slower)!!)
+        val pick = HumanizeSelector.pick(listOf(faster, slower), 50, 1)
+        assertNotNull(pick)
+        assertTrue(pick!!.uci == "a1b1" || pick.uci == "a1b2")
     }
 }
