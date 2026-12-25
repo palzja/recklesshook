@@ -70,6 +70,7 @@ class BoardOverlayView @JvmOverloads constructor(
     private var badgeCorner = BadgeCorner.TOP_RIGHT
     private var engineName = "Reckless"
     private var evalTextSizeSp = DEFAULT_TEXT_SIZE_SP
+    private var arrowOpacity = 1f
     private var rendererSyncNeeded = true
 
     private val mainHandler: Handler by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
@@ -201,6 +202,15 @@ class BoardOverlayView @JvmOverloads constructor(
      * Sets the eval badge's text size in sp. The detail and status text scale down from it
      * (detail: `max(8, 0.75 * size)`, status: `max(9, 0.83 * size)`).
      */
+    /** Scales the arrow alpha; 1f is fully opaque, values below 0.15f are clamped. */
+    fun setArrowOpacity(opacity: Float) {
+        require(opacity.isFinite()) { "opacity must be finite" }
+        runOnMain {
+            arrowOpacity = opacity.coerceIn(0.15f, 1f)
+            rendererSyncNeeded = true
+        }
+    }
+
     fun setTextSizeSp(textSizeSp: Float) {
         require(textSizeSp.isFinite() && textSizeSp > 0f) { "textSizeSp must be positive" }
         runOnMain {
@@ -231,6 +241,7 @@ class BoardOverlayView @JvmOverloads constructor(
         renderer.setEvalBadgeCorner(badgeCorner)
         renderer.setEngineName(engineName)
         renderer.setTextSizeSp(evalTextSizeSp)
+        renderer.setArrowOpacity(arrowOpacity)
     }
 
     private fun runOnMain(action: () -> Unit) {
