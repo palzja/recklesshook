@@ -26,8 +26,8 @@ android {
         applicationId = "com.reckless.chessmodule"
         minSdk = 28
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.7"
+        versionCode = 9
+        versionName = "1.1.0"
         multiDexEnabled = false
     }
 
@@ -89,6 +89,7 @@ android {
 
 dependencies {
     compileOnly("io.github.libxposed:api:102.0.0")
+    testImplementation("junit:junit:4.13.2")
 
     implementation(platform("com.highcapable.yukihookapi:yukihook-bom:1.5.2"))
     implementation("com.highcapable.yukihookapi:yukihook-core")
