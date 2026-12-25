@@ -1,21 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0F1216</color>
-    <color name="card">#171C22</color>
-    <color name="card_stroke">#232A32</color>
-    <color name="control_bg">#1F262E</color>
-    <color name="control_pressed">#2A333D</color>
-    <color name="divider">#242C34</color>
-    <color name="accent">#00E676</color>
-    <color name="accent_pressed">#00C853</color>
-    <color name="on_accent">#0F1216</color>
-    <color name="text_primary">#E6EDF3</color>
-    <color name="text_secondary">#9AA4AF</color>
-    <color name="error">#FF5252</color>
-    <color name="error_pressed">#D93B3B</color>
-    <color name="warning">#FFB74D</color>
+    <color name="bg">#ff0b0f13</color>
+    <color name="card">#ff141a21</color>
+    <color name="card_stroke">#ff232c36</color>
+    <color name="control_bg">#ff1b232c</color>
+    <color name="control_pressed">#ff26303b</color>
+    <color name="divider">#ff1f2831</color>
+    <color name="accent">#ff81b64c</color>
+    <color name="accent_pressed">#ff6ea23f</color>
+    <color name="on_accent">#ff0c1408</color>
+    <color name="text_primary">#ffedf2f5</color>
+    <color name="text_secondary">#ff93a0ac</color>
+    <color name="error">#ffe5534b</color>
+    <color name="error_pressed">#ffc9403a</color>
+    <color name="warning">#ffe3b341</color>
     <color name="header_top">#ff18222d</color>
     <color name="header_bottom">#ff121920</color>
     <color name="chip_bg">#ff1d2b16</color>
     <color name="accent_soft">#ff243418</color>
+    <color name="icon_tile_bg">#ff1b242e</color>
+    <color name="code_bg">#ff0e141a</color>
+    <color name="switch_thumb_off">#ff6f7b87</color>
+    <color name="switch_track_off">#ff2a343f</color>
+    <color name="switch_track_on">#4d81b64c</color>
 </resources>
