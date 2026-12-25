@@ -295,7 +295,7 @@ object CheckmateHook : YukiBaseHooker() {
             state.fen = canonical
             if (!myTurn && settings.onlyMyTurn) {
                 state.error = null
-                state.analysis = OverlayAnalysis(statusText = gateText(board, canonical))
+                state.analysis = null
             } else if (previous != canonical) {
                 changed = true
                 val cached = latestUpdatesByFen[canonical]
@@ -336,7 +336,7 @@ object CheckmateHook : YukiBaseHooker() {
             if (!myTurn && settings.onlyMyTurn) {
                 state.fen = rebuilt
                 state.error = null
-                state.analysis = OverlayAnalysis(statusText = gateText(board, rebuilt))
+                state.analysis = null
             } else if (rebuilt != state.fen) {
                 state.fen = rebuilt
                 val cached = latestUpdatesByFen[rebuilt]
@@ -380,7 +380,7 @@ object CheckmateHook : YukiBaseHooker() {
                     val settings = refreshSettings()
                     if (settings.onlyMyTurn && !isMyTurnFen(board, state.fen)) {
                         state.error = null
-                        state.analysis = OverlayAnalysis(statusText = gateText(board, state.fen))
+                        state.analysis = null
                     } else {
                         applyUpdateLocked(state, update)
                     }
@@ -465,13 +465,6 @@ object CheckmateHook : YukiBaseHooker() {
         val stm = fen?.let { fenSide(it) } ?: return false
         val player = if (isFlipped(board)) "b" else "w"
         return stm == player
-    }
-
-    private fun gateText(board: View, fen: String?): String {
-        val stm = fen?.let { fenSide(it) } ?: "?"
-        val flip = if (isFlipped(board)) 1 else 0
-        val my = if (isMyTurnFen(board, fen)) 1 else 0
-        return "v103 stm=$stm flip=$flip my=$my only=1"
     }
 
     private fun isFlipped(board: View): Boolean {
