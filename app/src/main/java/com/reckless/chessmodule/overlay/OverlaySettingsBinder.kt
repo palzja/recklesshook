@@ -18,6 +18,20 @@ fun BoardCanvasRenderer.applyDisplaySettings(settings: Config.Settings) {
     setArrowOpacity(settings.arrowOpacity / 100f)
 }
 
+/**
+ * Same display settings for the view wrapper used by the Chess.com host.
+ */
+fun BoardOverlayView.applyDisplaySettings(settings: Config.Settings) {
+    setShowArrow(settings.showArrow)
+    setShowEval(settings.showEval)
+    setSecondaryArrows(settings.multiPv > 1 || settings.humanize)
+    setShowBadgeDetail(settings.showDetail)
+    setShowEvalBar(settings.showEvalBar)
+    setEvalBadgeCorner(badgeCornerOf(settings.badgeCorner))
+    setTextSizeSp(textSizeSpOf(settings.textSize))
+    setArrowOpacity(settings.arrowOpacity / 100f)
+}
+
 /** 0 = top left, 1 = top right, 2 = bottom left, 3 = bottom right. */
 fun badgeCornerOf(index: Int): BadgeCorner = when (index) {
     0 -> BadgeCorner.TOP_LEFT
