@@ -353,6 +353,15 @@
                 android:textSize="15sp" />
 
             <Switch
+                android:id="@+id/onlyMyTurn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="44dp"
+                android:text="@string/only_my_turn"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp" />
+
+            <Switch
                 android:id="@+id/showEval"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

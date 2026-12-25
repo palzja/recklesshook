@@ -28,6 +28,7 @@
     <string name="threads">Threads</string>
 
     <string name="show_arrow">Show best-move arrow</string>
+    <string name="only_my_turn">Only show on my turn</string>
     <string name="show_eval">Show evaluation</string>
     <string name="show_eval_bar">Eval bar</string>
     <string name="show_detail">Badge detail (depth / nps)</string>

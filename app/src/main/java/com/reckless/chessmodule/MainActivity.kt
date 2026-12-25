@@ -46,6 +46,7 @@ class MainActivity : Activity() {
     private lateinit var threads1: Button
     private lateinit var threads2: Button
     private lateinit var showArrow: Switch
+    private lateinit var onlyMyTurn: Switch
     private lateinit var showEval: Switch
     private lateinit var showEvalBar: Switch
     private lateinit var showDetail: Switch
@@ -84,6 +85,7 @@ class MainActivity : Activity() {
         threads1 = findViewById(R.id.threads1)
         threads2 = findViewById(R.id.threads2)
         showArrow = findViewById(R.id.showArrow)
+        onlyMyTurn = findViewById(R.id.onlyMyTurn)
         showEval = findViewById(R.id.showEval)
         showEvalBar = findViewById(R.id.showEvalBar)
         showDetail = findViewById(R.id.showDetail)
@@ -213,6 +215,7 @@ class MainActivity : Activity() {
             depth = depthSeek.progress,
             multiPv = selectedMultiPv,
             showArrow = showArrow.isChecked,
+            onlyMyTurn = onlyMyTurn.isChecked,
             showEval = showEval.isChecked,
             threads = selectedThreads,
             showDetail = showDetail.isChecked,
@@ -252,6 +255,7 @@ class MainActivity : Activity() {
         selectedMultiPv = settings.multiPv.coerceIn(Config.MIN_MULTI_PV, Config.MAX_MULTI_PV)
         selectedThreads = settings.threads.coerceIn(Config.MIN_THREADS, Config.MAX_THREADS)
         showArrow.isChecked = settings.showArrow
+        onlyMyTurn.isChecked = settings.onlyMyTurn
         showEval.isChecked = settings.showEval
         showEvalBar.isChecked = settings.showEvalBar
         showDetail.isChecked = settings.showDetail

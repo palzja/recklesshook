@@ -18,6 +18,7 @@ object Config {
     const val KEY_THREADS = "threads"
     const val KEY_SHOW_DETAIL = "show_detail"
     const val KEY_SHOW_EVAL_BAR = "show_eval_bar"
+    const val KEY_ONLY_MY_TURN = "only_my_turn"
 
     const val DEFAULT_MOVE_TIME_MS = 1000
     const val DEFAULT_DEPTH = 0
@@ -25,6 +26,7 @@ object Config {
     const val DEFAULT_THREADS = 1
     const val DEFAULT_SHOW_DETAIL = true
     const val DEFAULT_SHOW_EVAL_BAR = true
+    const val DEFAULT_ONLY_MY_TURN = true
     const val MIN_MOVE_TIME_MS = 100
     const val MAX_MOVE_TIME_MS = 10_000
     const val MIN_DEPTH = 0
@@ -50,7 +52,8 @@ object Config {
         val showEval: Boolean = true,
         val threads: Int = DEFAULT_THREADS,
         val showDetail: Boolean = DEFAULT_SHOW_DETAIL,
-        val showEvalBar: Boolean = DEFAULT_SHOW_EVAL_BAR
+        val showEvalBar: Boolean = DEFAULT_SHOW_EVAL_BAR,
+        val onlyMyTurn: Boolean = DEFAULT_ONLY_MY_TURN
     )
 
     fun sanitize(settings: Settings): Settings = settings.copy(
@@ -80,6 +83,7 @@ object Config {
             .putInt(KEY_THREADS, normalized.threads)
             .putBoolean(KEY_SHOW_DETAIL, normalized.showDetail)
             .putBoolean(KEY_SHOW_EVAL_BAR, normalized.showEvalBar)
+            .putBoolean(KEY_ONLY_MY_TURN, normalized.onlyMyTurn)
             .apply()
         val sync = pushToShared(context, normalized)
         return SaveResult(normalized, sync)
@@ -109,6 +113,7 @@ object Config {
             editor.putInt(KEY_THREADS, normalized.threads)
             editor.putBoolean(KEY_SHOW_DETAIL, normalized.showDetail)
             editor.putBoolean(KEY_SHOW_EVAL_BAR, normalized.showEvalBar)
+            editor.putBoolean(KEY_ONLY_MY_TURN, normalized.onlyMyTurn)
             if (editor.commit()) SyncState.SYNCED else SyncState.FAILED
         }.onFailure {
             YLog.warn("Config: failed to push settings to remote preferences: ${it.message}")
@@ -130,7 +135,9 @@ object Config {
             showDetail = runCatching { p.getBoolean(KEY_SHOW_DETAIL, DEFAULT_SHOW_DETAIL) }
                 .getOrDefault(DEFAULT_SHOW_DETAIL),
             showEvalBar = runCatching { p.getBoolean(KEY_SHOW_EVAL_BAR, DEFAULT_SHOW_EVAL_BAR) }
-                .getOrDefault(DEFAULT_SHOW_EVAL_BAR)
+                .getOrDefault(DEFAULT_SHOW_EVAL_BAR),
+            onlyMyTurn = runCatching { p.getBoolean(KEY_ONLY_MY_TURN, DEFAULT_ONLY_MY_TURN) }
+                .getOrDefault(DEFAULT_ONLY_MY_TURN)
         )
     )
 
@@ -153,7 +160,8 @@ object Config {
                     showEval = prefs.getBoolean(KEY_SHOW_EVAL, true),
                     threads = prefs.getInt(KEY_THREADS, DEFAULT_THREADS),
                     showDetail = prefs.getBoolean(KEY_SHOW_DETAIL, DEFAULT_SHOW_DETAIL),
-                    showEvalBar = prefs.getBoolean(KEY_SHOW_EVAL_BAR, DEFAULT_SHOW_EVAL_BAR)
+                    showEvalBar = prefs.getBoolean(KEY_SHOW_EVAL_BAR, DEFAULT_SHOW_EVAL_BAR),
+                    onlyMyTurn = prefs.getBoolean(KEY_ONLY_MY_TURN, DEFAULT_ONLY_MY_TURN)
                 )
             )
         }.getOrNull()

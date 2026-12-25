@@ -11,6 +11,7 @@ import com.highcapable.yukihookapi.hook.xposed.preference.YukiHookPreferences
 import com.reckless.chessmodule.Config
 import com.reckless.chessmodule.engine.EngineCoordinator
 import com.reckless.chessmodule.engine.EngineUpdate
+import com.reckless.chessmodule.engine.fenSideToMove
 import com.reckless.chessmodule.overlay.BoardOverlayView
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
@@ -33,6 +34,7 @@ object ChessHook : YukiBaseHooker() {
         var overlayRef: WeakReference<BoardOverlayView>? = null
         val overlay: BoardOverlayView? get() = overlayRef?.get()
         var lastSubmitKey: String? = null
+        var kind: BoardKind = BoardKind.LEGACY
     }
 
     private val states = WeakHashMap<View, BoardUiState>()
@@ -221,6 +223,7 @@ object ChessHook : YukiBaseHooker() {
         state.fen = fen
         state.flipped = flipped
         state.positionClass = positionClass
+        state.kind = kind
 
         val overlay = ensureOverlay(board, state)
         if (overlay == null) {
@@ -235,11 +238,17 @@ object ChessHook : YukiBaseHooker() {
             coordinator?.clear()
             overlay.clear()
         } else if (fen != null) {
-            if (fen != state.lastSubmitKey) {
-                state.lastSubmitKey = fen
+            if (!settings.onlyMyTurn || isMyTurn(fen, flipped)) {
+                if (fen != state.lastSubmitKey) {
+                    state.lastSubmitKey = fen
+                    overlay.clear()
+                    coordinator?.submit(fen)
+                    logFirstFen(kind, fen, positionClass)
+                }
+            } else {
+                state.lastSubmitKey = null
+                coordinator?.clear()
                 overlay.clear()
-                coordinator?.submit(fen)
-                logFirstFen(kind, fen, positionClass)
             }
         } else {
             state.lastSubmitKey = null
@@ -253,9 +262,12 @@ object ChessHook : YukiBaseHooker() {
     private fun handleFlip(board: View, kind: BoardKind, flipped: Boolean) {
         val state = stateOf(board)
         state.flipped = flipped
-        val overlay = state.overlay ?: return
-        layoutOverlay(board, kind)
-        overlay.invalidate()
+        handlePosition(board, kind, state.fen, flipped, state.positionClass)
+    }
+
+    private fun isMyTurn(fen: String, flipped: Boolean): Boolean {
+        val playerColor = if (flipped) 'b' else 'w'
+        return fenSideToMove(fen) == playerColor
     }
 
     private fun ensureOverlay(board: View, state: BoardUiState): BoardOverlayView? {
