@@ -19,6 +19,11 @@ object Config {
     const val KEY_SHOW_DETAIL = "show_detail"
     const val KEY_SHOW_EVAL_BAR = "show_eval_bar"
     const val KEY_ONLY_MY_TURN = "only_my_turn"
+    const val KEY_HUMANIZE = "humanize"
+    const val KEY_MAX_LOSS_CP = "max_loss_cp"
+    const val KEY_BADGE_CORNER = "badge_corner"
+    const val KEY_TEXT_SIZE = "text_size"
+    const val KEY_ARROW_OPACITY = "arrow_opacity"
 
     const val DEFAULT_MOVE_TIME_MS = 1000
     const val DEFAULT_DEPTH = 0
@@ -35,6 +40,16 @@ object Config {
     const val MAX_MULTI_PV = 3
     const val MIN_THREADS = 1
     const val MAX_THREADS = 2
+    const val DEFAULT_MAX_LOSS_CP = 50
+    const val MIN_MAX_LOSS_CP = 0
+    const val MAX_MAX_LOSS_CP = 200
+    const val DEFAULT_BADGE_CORNER = 1
+    const val DEFAULT_TEXT_SIZE = 1
+    const val DEFAULT_ARROW_OPACITY = 100
+    const val MIN_ARROW_OPACITY = 15
+    const val MAX_ARROW_OPACITY = 100
+    const val MAX_BADGE_CORNER = 3
+    const val MAX_TEXT_SIZE = 2
 
     enum class SyncState { SYNCED, UNAVAILABLE, FAILED }
 
@@ -53,14 +68,23 @@ object Config {
         val threads: Int = DEFAULT_THREADS,
         val showDetail: Boolean = DEFAULT_SHOW_DETAIL,
         val showEvalBar: Boolean = DEFAULT_SHOW_EVAL_BAR,
-        val onlyMyTurn: Boolean = DEFAULT_ONLY_MY_TURN
+        val onlyMyTurn: Boolean = DEFAULT_ONLY_MY_TURN,
+        val humanize: Boolean = false,
+        val maxLossCp: Int = DEFAULT_MAX_LOSS_CP,
+        val badgeCorner: Int = DEFAULT_BADGE_CORNER,
+        val textSize: Int = DEFAULT_TEXT_SIZE,
+        val arrowOpacity: Int = DEFAULT_ARROW_OPACITY
     )
 
     fun sanitize(settings: Settings): Settings = settings.copy(
         moveTimeMs = settings.moveTimeMs.coerceIn(MIN_MOVE_TIME_MS, MAX_MOVE_TIME_MS),
         depth = settings.depth.coerceIn(MIN_DEPTH, MAX_DEPTH),
         multiPv = settings.multiPv.coerceIn(MIN_MULTI_PV, MAX_MULTI_PV),
-        threads = settings.threads.coerceIn(MIN_THREADS, MAX_THREADS)
+        threads = settings.threads.coerceIn(MIN_THREADS, MAX_THREADS),
+        maxLossCp = settings.maxLossCp.coerceIn(MIN_MAX_LOSS_CP, MAX_MAX_LOSS_CP),
+        badgeCorner = settings.badgeCorner.coerceIn(0, MAX_BADGE_CORNER),
+        textSize = settings.textSize.coerceIn(0, MAX_TEXT_SIZE),
+        arrowOpacity = settings.arrowOpacity.coerceIn(MIN_ARROW_OPACITY, MAX_ARROW_OPACITY)
     )
 
     private fun local(context: Context): SharedPreferences =
@@ -84,6 +108,11 @@ object Config {
             .putBoolean(KEY_SHOW_DETAIL, normalized.showDetail)
             .putBoolean(KEY_SHOW_EVAL_BAR, normalized.showEvalBar)
             .putBoolean(KEY_ONLY_MY_TURN, normalized.onlyMyTurn)
+            .putBoolean(KEY_HUMANIZE, normalized.humanize)
+            .putInt(KEY_MAX_LOSS_CP, normalized.maxLossCp)
+            .putInt(KEY_BADGE_CORNER, normalized.badgeCorner)
+            .putInt(KEY_TEXT_SIZE, normalized.textSize)
+            .putInt(KEY_ARROW_OPACITY, normalized.arrowOpacity)
             .apply()
         val sync = pushToShared(context, normalized)
         return SaveResult(normalized, sync)
@@ -114,6 +143,11 @@ object Config {
             editor.putBoolean(KEY_SHOW_DETAIL, normalized.showDetail)
             editor.putBoolean(KEY_SHOW_EVAL_BAR, normalized.showEvalBar)
             editor.putBoolean(KEY_ONLY_MY_TURN, normalized.onlyMyTurn)
+            editor.putBoolean(KEY_HUMANIZE, normalized.humanize)
+            editor.putInt(KEY_MAX_LOSS_CP, normalized.maxLossCp)
+            editor.putInt(KEY_BADGE_CORNER, normalized.badgeCorner)
+            editor.putInt(KEY_TEXT_SIZE, normalized.textSize)
+            editor.putInt(KEY_ARROW_OPACITY, normalized.arrowOpacity)
             if (editor.commit()) SyncState.SYNCED else SyncState.FAILED
         }.onFailure {
             YLog.warn("Config: failed to push settings to remote preferences: ${it.message}")
@@ -137,7 +171,16 @@ object Config {
             showEvalBar = runCatching { p.getBoolean(KEY_SHOW_EVAL_BAR, DEFAULT_SHOW_EVAL_BAR) }
                 .getOrDefault(DEFAULT_SHOW_EVAL_BAR),
             onlyMyTurn = runCatching { p.getBoolean(KEY_ONLY_MY_TURN, DEFAULT_ONLY_MY_TURN) }
-                .getOrDefault(DEFAULT_ONLY_MY_TURN)
+                .getOrDefault(DEFAULT_ONLY_MY_TURN),
+            humanize = runCatching { p.getBoolean(KEY_HUMANIZE, false) }.getOrDefault(false),
+            maxLossCp = runCatching { p.getInt(KEY_MAX_LOSS_CP, DEFAULT_MAX_LOSS_CP) }
+                .getOrDefault(DEFAULT_MAX_LOSS_CP),
+            badgeCorner = runCatching { p.getInt(KEY_BADGE_CORNER, DEFAULT_BADGE_CORNER) }
+                .getOrDefault(DEFAULT_BADGE_CORNER),
+            textSize = runCatching { p.getInt(KEY_TEXT_SIZE, DEFAULT_TEXT_SIZE) }
+                .getOrDefault(DEFAULT_TEXT_SIZE),
+            arrowOpacity = runCatching { p.getInt(KEY_ARROW_OPACITY, DEFAULT_ARROW_OPACITY) }
+                .getOrDefault(DEFAULT_ARROW_OPACITY)
         )
     )
 
@@ -161,7 +204,12 @@ object Config {
                     threads = prefs.getInt(KEY_THREADS, DEFAULT_THREADS),
                     showDetail = prefs.getBoolean(KEY_SHOW_DETAIL, DEFAULT_SHOW_DETAIL),
                     showEvalBar = prefs.getBoolean(KEY_SHOW_EVAL_BAR, DEFAULT_SHOW_EVAL_BAR),
-                    onlyMyTurn = prefs.getBoolean(KEY_ONLY_MY_TURN, DEFAULT_ONLY_MY_TURN)
+                    onlyMyTurn = prefs.getBoolean(KEY_ONLY_MY_TURN, DEFAULT_ONLY_MY_TURN),
+                    humanize = prefs.getBoolean(KEY_HUMANIZE, false),
+                    maxLossCp = prefs.getInt(KEY_MAX_LOSS_CP, DEFAULT_MAX_LOSS_CP),
+                    badgeCorner = prefs.getInt(KEY_BADGE_CORNER, DEFAULT_BADGE_CORNER),
+                    textSize = prefs.getInt(KEY_TEXT_SIZE, DEFAULT_TEXT_SIZE),
+                    arrowOpacity = prefs.getInt(KEY_ARROW_OPACITY, DEFAULT_ARROW_OPACITY)
                 )
             )
         }.getOrNull()
