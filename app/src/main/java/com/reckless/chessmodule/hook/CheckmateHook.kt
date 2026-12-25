@@ -10,6 +10,7 @@ import com.reckless.chessmodule.engine.EngineUpdate
 import com.reckless.chessmodule.overlay.BoardCanvasRenderer
 import com.reckless.chessmodule.overlay.BoardRect
 import com.reckless.chessmodule.overlay.OverlayAnalysis
+import com.reckless.chessmodule.overlay.applyDisplaySettings
 import java.lang.reflect.Method
 import java.util.WeakHashMap
 
@@ -453,11 +454,7 @@ object CheckmateHook : YukiBaseHooker() {
         settings: Config.Settings
     ) {
         if (state.appliedSettings == settings) return
-        renderer.setShowArrow(settings.showArrow)
-        renderer.setShowEval(settings.showEval)
-        renderer.setSecondaryArrows(settings.multiPv > 1)
-        renderer.setShowBadgeDetail(settings.showDetail)
-        renderer.setShowEvalBar(settings.showEvalBar)
+        renderer.applyDisplaySettings(settings)
         state.appliedSettings = settings
     }
 
