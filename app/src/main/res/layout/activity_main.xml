@@ -13,6 +13,16 @@
         </LinearLayout>
         <TextView android:textSize="12.0sp" android:textColor="@color/text_secondary" android:id="@+id/statusText" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:layout_marginBottom="6.0dip" android:text="@string/status_loading" android:lineSpacingExtra="3.0dip" />
 
+        <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:paddingStart="16.0dip" android:paddingTop="12.0dip" android:paddingEnd="16.0dip" android:paddingBottom="14.0dip">
+            <TextView android:textSize="11.0sp" android:textStyle="bold" android:textColor="@color/text_secondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/section_preset" android:textAllCaps="true" android:fontFamily="sans-serif-medium" android:letterSpacing="0.12" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:baselineAligned="false">
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/presetFast" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/preset_fast" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" />
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/presetBalanced" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/preset_balanced" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" android:layout_marginStart="6.0dip" />
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/presetStrong" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/preset_strong" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" android:layout_marginStart="6.0dip" />
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/presetNatural" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/preset_natural" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" android:layout_marginStart="6.0dip" />
+            </LinearLayout>
+        </LinearLayout>
+
         <LinearLayout android:orientation="vertical" android:background="@drawable/bg_card" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:paddingStart="16.0dip" android:paddingTop="6.0dip" android:paddingEnd="16.0dip" android:paddingBottom="8.0dip">
 
             <TextView android:textSize="11.0sp" android:textStyle="bold" android:textColor="@color/text_secondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip" android:layout_marginBottom="2.0dip" android:text="@string/section_engine" android:textAllCaps="true" android:fontFamily="sans-serif-medium" android:letterSpacing="0.12" />
@@ -36,6 +46,18 @@
             </LinearLayout>
             <SeekBar android:id="@+id/depthSeek" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:max="30" android:progressTint="@color/accent" android:progressBackgroundTint="@color/control_pressed" android:thumb="@drawable/seek_thumb" />
             <TextView android:textSize="11.0sp" android:textColor="@color/text_secondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="-4.0dip" android:text="@string/depth_hint" />
+
+            <View android:background="@color/divider" android:layout_width="fill_parent" android:layout_height="1.0dip" android:layout_marginTop="12.0dip" />
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip">
+                <TextView android:textSize="15.0sp" android:textColor="@color/text_primary" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/humanize" android:layout_weight="1.0" />
+                <Switch android:id="@+id/humanize" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="52.0dip" android:contentDescription="@string/humanize" android:thumbTint="@color/switch_thumb" android:trackTint="@color/switch_track" />
+            </LinearLayout>
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="4.0dip">
+                <TextView android:textSize="15.0sp" android:textColor="@color/text_primary" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/max_loss" android:layout_weight="1.0" />
+                <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/chip_text" android:id="@+id/maxLossValue" android:background="@drawable/bg_value_chip" android:paddingStart="10.0dip" android:paddingTop="4.0dip" android:paddingEnd="10.0dip" android:paddingBottom="4.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="50 cp" />
+            </LinearLayout>
+            <SeekBar android:id="@+id/maxLossSeek" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:max="200" android:progressTint="@color/accent" android:progressBackgroundTint="@color/control_pressed" android:thumb="@drawable/seek_thumb" />
+            <TextView android:textSize="11.0sp" android:textColor="@color/text_secondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="-4.0dip" android:text="@string/max_loss_hint" />
 
             <View android:background="@color/divider" android:layout_width="fill_parent" android:layout_height="1.0dip" android:layout_marginTop="10.0dip" />
 
@@ -82,6 +104,36 @@
                 <TextView android:textSize="15.0sp" android:textColor="@color/text_primary" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/show_detail" android:layout_weight="1.0" />
                 <Switch android:id="@+id/showDetail" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="52.0dip" android:contentDescription="@string/show_detail" android:thumbTint="@color/switch_thumb" android:trackTint="@color/switch_track" />
             </LinearLayout>
+
+            <View android:background="@color/divider" android:layout_width="fill_parent" android:layout_height="1.0dip" android:layout_marginTop="12.0dip" />
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dip">
+                <TextView android:textSize="15.0sp" android:textColor="@color/text_primary" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/badge_corner" android:layout_weight="1.0" />
+            </LinearLayout>
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip" android:baselineAligned="false">
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/cornerTL" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/corner_tl" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" />
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/cornerTR" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/corner_tr" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" android:layout_marginStart="6.0dip" />
+            </LinearLayout>
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip" android:baselineAligned="false">
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/cornerBL" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/corner_bl" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" />
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/cornerBR" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/corner_br" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" android:layout_marginStart="6.0dip" />
+            </LinearLayout>
+
+            <View android:background="@color/divider" android:layout_width="fill_parent" android:layout_height="1.0dip" />
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip">
+                <TextView android:textSize="15.0sp" android:textColor="@color/text_primary" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/text_size" android:layout_weight="1.0" />
+            </LinearLayout>
+            <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dip" android:baselineAligned="false">
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/sizeSmall" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/size_small" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" />
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/sizeMedium" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/size_medium" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" android:layout_marginStart="6.0dip" />
+                <Button android:textSize="13.0sp" android:textColor="@color/segmented_text" android:id="@+id/sizeLarge" android:background="@drawable/bg_segmented_button" android:layout_width="0.0dip" android:layout_height="42.0dip" android:text="@string/size_large" android:layout_weight="1.0" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" android:layout_marginStart="6.0dip" />
+            </LinearLayout>
+
+            <View android:background="@color/divider" android:layout_width="fill_parent" android:layout_height="1.0dip" />
+            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dip">
+                <TextView android:textSize="15.0sp" android:textColor="@color/text_primary" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/arrow_opacity" android:layout_weight="1.0" />
+                <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/chip_text" android:id="@+id/arrowOpacityValue" android:background="@drawable/bg_value_chip" android:paddingStart="10.0dip" android:paddingTop="4.0dip" android:paddingEnd="10.0dip" android:paddingBottom="4.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:text="100%" />
+            </LinearLayout>
+            <SeekBar android:id="@+id/arrowOpacitySeek" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="2.0dip" android:max="85" android:progressTint="@color/accent" android:progressBackgroundTint="@color/control_pressed" android:thumb="@drawable/seek_thumb" />
         </LinearLayout>
 
         <Button android:textSize="16.0sp" android:textStyle="bold" android:textColor="@color/on_accent" android:id="@+id/saveButton" android:background="@drawable/bg_button_primary" android:layout_width="fill_parent" android:layout_height="54.0dip" android:layout_marginTop="16.0dip" android:text="@string/save" android:textAllCaps="false" android:fontFamily="sans-serif-medium" android:stateListAnimator="@null" android:padding="0.0dip" />
@@ -91,6 +143,7 @@
             <TextView android:textSize="11.0sp" android:textStyle="bold" android:textColor="@color/text_secondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/section_test" android:textAllCaps="true" android:fontFamily="sans-serif-medium" android:letterSpacing="0.12" />
             <TextView android:textSize="12.0sp" android:textColor="@color/text_secondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dip" android:text="@string/test_engine_desc" android:lineSpacingExtra="3.0dip" />
             <Button android:textSize="15.0sp" android:textStyle="bold" android:textColor="@color/text_primary" android:id="@+id/testButton" android:background="@drawable/bg_button_secondary" android:layout_width="fill_parent" android:layout_height="48.0dip" android:layout_marginTop="12.0dip" android:text="@string/test_engine_button" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" />
+            <Button android:textSize="15.0sp" android:textStyle="bold" android:textColor="@color/text_primary" android:id="@+id/testHumanizeButton" android:background="@drawable/bg_button_secondary" android:layout_width="fill_parent" android:layout_height="48.0dip" android:layout_marginTop="8.0dip" android:text="@string/test_humanize_button" android:textAllCaps="false" android:stateListAnimator="@null" android:padding="0.0dip" />
             <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="12.0dip">
                 <ProgressBar android:id="@+id/testProgress" android:visibility="gone" android:layout_width="18.0dip" android:layout_height="18.0dip" android:indeterminateTint="@color/accent" style="?android:progressBarStyleSmall" />
                 <TextView android:textSize="13.0sp" android:textColor="@color/text_secondary" android:id="@+id/testStatus" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="@string/test_engine_idle" android:layout_weight="1.0" android:fontFamily="sans-serif-medium" />
