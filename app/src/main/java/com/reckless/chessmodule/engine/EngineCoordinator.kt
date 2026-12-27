@@ -519,10 +519,6 @@ class EngineCoordinator(
         )
     }
 
-    /** True once the fixed wait has elapsed; keeps the first-arrow delay predictable. */
-    private fun pastHoldDeadline(): Boolean =
-        System.nanoTime() - startedAtNanos >= MAX_HOLD_NANOS
-
     /**
      * Rebuilds the arrow list so the moves already on screen keep their slots. A move that
      * drops out of the engine's lines keeps its slot for as long as it is still returned;
@@ -552,6 +548,10 @@ class EngineCoordinator(
         private var lastOrder: List<String> = emptyList()
         private var lockedOrder: List<String> = emptyList()
         private val startedAtNanos = System.nanoTime()
+
+        /** True once the fixed wait has elapsed; keeps the first-arrow delay predictable. */
+        private fun pastHoldDeadline(): Boolean =
+            System.nanoTime() - startedAtNanos >= MAX_HOLD_NANOS
 
         override fun onUpdate(update: AnalysisUpdate) {
             if (searchGeneration.get() != generation || shutdown) return
