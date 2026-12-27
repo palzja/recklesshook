@@ -519,26 +519,70 @@ class EngineCoordinator(
         )
     }
 
+    /**
+     * Rebuilds the arrow list so the moves already on screen keep their slots. A move that
+     * drops out of the engine's lines keeps its slot for as long as it is still returned;
+     * genuinely new moves append at the end instead of displacing the primary arrow.
+     */
+    private fun lockArrowOrder(locked: List<String>, fresh: List<String>): List<String> {
+        if (locked.isEmpty()) return fresh
+        val kept = locked.filter { it in fresh }
+        val added = fresh.filter { it !in kept }
+        return (kept + added).take(3)
+    }
+
     private inner class SearchListener(
         private val generation: Long,
         private val fen: String
     ) : AnalysisListener {
         private var latestAnalysis: OverlayAnalysis? = null
 
+        /**
+         * Arrows stay hidden until the engine's answer has held steady for
+         * [STABLE_ITERATIONS] iterations at depth >= [MIN_STABLE_DEPTH]. Re-drawing every
+         * intermediate iteration made the primary and secondary arrows swap colours while
+         * the search was still settling.
+         */
+        private var published = false
+        private var settledAt = 0
+        private var lastOrder: List<String> = emptyList()
+        private var lockedOrder: List<String> = emptyList()
+
         override fun onUpdate(update: AnalysisUpdate) {
             if (searchGeneration.get() != generation || shutdown) return
+            val ordered = update.lines.sortedBy { it.multipv }
+            val moves = ordered.mapNotNull { it.firstMove }
+            if (moves.isEmpty()) return
+
+            val depth = ordered.firstOrNull()?.depth ?: 0
+            if (published) {
+                // Order stays as first published: only the numbers move, never the arrows.
+                val analysis = mapAnalysis(fen, update.lines, thinking = true)?.let { fresh ->
+                    fresh.copy(arrows = lockArrowOrder(lockedOrder, fresh.arrows))
+                } ?: return
+                latestAnalysis = analysis
+                emitUpdate(
+                    EngineUpdate(fen, analysis, active = true, final = false),
+                    immediate = false
+                )
+                return
+            }
+
+            if (moves != lastOrder) {
+                lastOrder = moves
+                settledAt = 0
+            } else {
+                settledAt++
+            }
+            if (depth < MIN_STABLE_DEPTH || settledAt < STABLE_ITERATIONS) return
+
+            published = true
             val analysis = mapAnalysis(fen, update.lines, thinking = true) ?: return
+            lockedOrder = analysis.arrows
             latestAnalysis = analysis
             emitUpdate(
-                EngineUpdate(
-                    fen = fen,
-                    analysis = analysis,
-                    active = true,
-                    bestMove = null,
-                    final = false,
-                    error = null
-                ),
-                immediate = false
+                EngineUpdate(fen, analysis, active = true, final = false),
+                immediate = true
             )
         }
 
@@ -556,8 +600,14 @@ class EngineCoordinator(
                     lastSearchError = error
                 }
             }
-            val analysis = mapAnalysis(fen, result.lines, thinking = false)
-                ?: latestAnalysis?.copy(thinking = false)
+            // Keep the arrows already on screen; only settle the numbers.
+            val analysis = if (published) {
+                mapAnalysis(fen, result.lines, thinking = false)?.let { fresh ->
+                    fresh.copy(arrows = lockArrowOrder(lockedOrder, fresh.arrows))
+                } ?: latestAnalysis?.copy(thinking = false)
+            } else {
+                mapAnalysis(fen, result.lines, thinking = false)
+            }
             emitUpdate(
                 EngineUpdate(
                     fen = fen,
@@ -618,6 +668,10 @@ class EngineCoordinator(
     }
 
     companion object {
+        /** Depth before arrows may be shown at all; below this the answer still jumps. */
+        private const val MIN_STABLE_DEPTH = 10
+        /** Consecutive iterations with an unchanged move order before publishing. */
+        private const val STABLE_ITERATIONS = 3
         private const val DEBOUNCE_MS = 65L
         private const val THROTTLE_MS = 80L
         private val THROTTLE_NANOS = TimeUnit.MILLISECONDS.toNanos(THROTTLE_MS)
