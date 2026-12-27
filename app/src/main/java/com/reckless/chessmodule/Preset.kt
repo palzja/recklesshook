@@ -21,18 +21,18 @@ data class EngineTuning(
  * Depth stays 0 (time only) for every preset: a depth cap makes the engine stop early and
  * leave the move-time budget unused, and wall-clock time is the more predictable knob.
  */
-enum class Preset(val label: String, val tuning: EngineTuning) {
+enum class Preset(val tuning: EngineTuning) {
     /** Bullet and blitz: one line, minimum time. */
-    FAST("Cepat", EngineTuning(moveTimeMs = 300, depth = 0, multiPv = 1, threads = 1, humanize = false, maxLossCp = 50)),
+    FAST(EngineTuning(moveTimeMs = 300, depth = 0, multiPv = 1, threads = 1, humanize = false, maxLossCp = 50)),
 
     /** Default: two lines, one second. */
-    BALANCED("Seimbang", EngineTuning(moveTimeMs = 1000, depth = 0, multiPv = 2, threads = 1, humanize = false, maxLossCp = 50)),
+    BALANCED(EngineTuning(moveTimeMs = 1000, depth = 0, multiPv = 2, threads = 1, humanize = false, maxLossCp = 50)),
 
     /** Slow positions: three lines, two threads. */
-    STRONG("Kuat", EngineTuning(moveTimeMs = 3000, depth = 0, multiPv = 3, threads = 2, humanize = false, maxLossCp = 50)),
+    STRONG(EngineTuning(moveTimeMs = 3000, depth = 0, multiPv = 3, threads = 2, humanize = false, maxLossCp = 50)),
 
     /** Human-like suggestion: three candidates, small eval loss allowed. */
-    NATURAL("Halus", EngineTuning(moveTimeMs = 1500, depth = 0, multiPv = 3, threads = 1, humanize = true, maxLossCp = 50));
+    NATURAL(EngineTuning(moveTimeMs = 1500, depth = 0, multiPv = 3, threads = 1, humanize = true, maxLossCp = 50));
 
     companion object {
         /** Preset whose tuning matches exactly, or `null` when the values were edited by hand. */
