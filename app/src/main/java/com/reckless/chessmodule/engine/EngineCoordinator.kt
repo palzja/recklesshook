@@ -519,18 +519,6 @@ class EngineCoordinator(
         )
     }
 
-    /**
-     * Rebuilds the arrow list so the moves already on screen keep their slots. A move that
-     * drops out of the engine's lines keeps its slot for as long as it is still returned;
-     * genuinely new moves append at the end instead of displacing the primary arrow.
-     */
-    private fun lockArrowOrder(locked: List<String>, fresh: List<String>): List<String> {
-        if (locked.isEmpty()) return fresh
-        val kept = locked.filter { it in fresh }
-        val added = fresh.filter { it !in kept }
-        return (kept + added).take(3)
-    }
-
     private inner class SearchListener(
         private val generation: Long,
         private val fen: String
@@ -546,7 +534,6 @@ class EngineCoordinator(
         private var published = false
         private var settledAt = 0
         private var lastOrder: List<String> = emptyList()
-        private var lockedOrder: List<String> = emptyList()
         private val startedAtNanos = System.nanoTime()
 
         /** True once the fixed wait has elapsed; keeps the first-arrow delay predictable. */
@@ -561,10 +548,15 @@ class EngineCoordinator(
 
             val depth = ordered.firstOrNull()?.depth ?: 0
             if (published) {
-                // Order stays as first published: only the numbers move, never the arrows.
-                val analysis = mapAnalysis(fen, update.lines, thinking = true)?.let { fresh ->
-                    fresh.copy(arrows = lockArrowOrder(lockedOrder, fresh.arrows))
-                } ?: return
+                // Arrows are frozen: only the numbers change while the search deepens.
+                val frozen = latestAnalysis ?: return
+                val fresh = mapAnalysis(fen, update.lines, thinking = true) ?: return
+                val analysis = frozen.copy(
+                    score = fresh.score,
+                    depth = fresh.depth,
+                    nps = fresh.nps,
+                    thinking = true
+                )
                 latestAnalysis = analysis
                 emitUpdate(
                     EngineUpdate(fen, analysis, active = true, final = false),
@@ -584,7 +576,6 @@ class EngineCoordinator(
 
             published = true
             val analysis = mapAnalysis(fen, update.lines, thinking = true) ?: return
-            lockedOrder = analysis.arrows
             latestAnalysis = analysis
             emitUpdate(
                 EngineUpdate(fen, analysis, active = true, final = false),
@@ -606,11 +597,20 @@ class EngineCoordinator(
                     lastSearchError = error
                 }
             }
-            // Keep the arrows already on screen; only settle the numbers.
+            // Arrows were already frozen when published; completion only settles the numbers.
             val analysis = if (published) {
-                mapAnalysis(fen, result.lines, thinking = false)?.let { fresh ->
-                    fresh.copy(arrows = lockArrowOrder(lockedOrder, fresh.arrows))
-                } ?: latestAnalysis?.copy(thinking = false)
+                val frozen = latestAnalysis
+                val fresh = mapAnalysis(fen, result.lines, thinking = false)
+                if (frozen != null && fresh != null) {
+                    frozen.copy(
+                        score = fresh.score,
+                        depth = fresh.depth,
+                        nps = fresh.nps,
+                        thinking = false
+                    )
+                } else {
+                    fresh ?: frozen?.copy(thinking = false)
+                }
             } else {
                 mapAnalysis(fen, result.lines, thinking = false)
             }
