@@ -519,6 +519,10 @@ class EngineCoordinator(
         )
     }
 
+    /** True once the fixed wait has elapsed; keeps the first-arrow delay predictable. */
+    private fun pastHoldDeadline(): Boolean =
+        System.nanoTime() - startedAtNanos >= MAX_HOLD_NANOS
+
     /**
      * Rebuilds the arrow list so the moves already on screen keep their slots. A move that
      * drops out of the engine's lines keeps its slot for as long as it is still returned;
@@ -547,6 +551,7 @@ class EngineCoordinator(
         private var settledAt = 0
         private var lastOrder: List<String> = emptyList()
         private var lockedOrder: List<String> = emptyList()
+        private val startedAtNanos = System.nanoTime()
 
         override fun onUpdate(update: AnalysisUpdate) {
             if (searchGeneration.get() != generation || shutdown) return
@@ -574,7 +579,8 @@ class EngineCoordinator(
             } else {
                 settledAt++
             }
-            if (depth < MIN_STABLE_DEPTH || settledAt < STABLE_ITERATIONS) return
+            val settled = depth >= MIN_STABLE_DEPTH && settledAt >= STABLE_ITERATIONS
+            if (!settled && !pastHoldDeadline()) return
 
             published = true
             val analysis = mapAnalysis(fen, update.lines, thinking = true) ?: return
@@ -669,11 +675,14 @@ class EngineCoordinator(
 
     companion object {
         /** Depth before arrows may be shown at all; below this the answer still jumps. */
-        private const val MIN_STABLE_DEPTH = 10
+        private const val MIN_STABLE_DEPTH = 7
         /** Consecutive iterations with an unchanged move order before publishing. */
-        private const val STABLE_ITERATIONS = 3
-        private const val DEBOUNCE_MS = 65L
-        private const val THROTTLE_MS = 80L
+        private const val STABLE_ITERATIONS = 2
+        /** Hard cap on the wait for the first arrow, so every move feels the same. */
+        private const val MAX_HOLD_MS = 120L
+        private val MAX_HOLD_NANOS = TimeUnit.MILLISECONDS.toNanos(MAX_HOLD_MS)
+        private const val DEBOUNCE_MS = 40L
+        private const val THROTTLE_MS = 50L
         private val THROTTLE_NANOS = TimeUnit.MILLISECONDS.toNanos(THROTTLE_MS)
         private const val SETTINGS_TTL_MS = 2_000L
         private val SETTINGS_TTL_NANOS = TimeUnit.MILLISECONDS.toNanos(SETTINGS_TTL_MS)
